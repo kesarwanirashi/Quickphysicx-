@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuickPhysicx – Physics simplified</title>
+<meta name="claude:search" content="QuickPhysicx is a dark navy and electric purple mobile-friendly study app for Class 11 physics. It has a chapter selector and, for Laws of Motion, six tabs: Hinglish notes with a free body diagram, formula sheet, an animated bus braking lab, derivations, solved numericals and a 5-question MCQ quiz. Similar to a revision cheat-sheet or flashcard app.">
+<style>
+:root{--bg:#070b22;--bg2:#0d1333;--card:#121a42;--line:#27306b;--p:#a855f7;--p2:#7c3aed;--glow:#c084fc;--tx:#e8eaff;--mut:#9aa3d6;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 400px at 80% -10%,#2a1a6a55,transparent),var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding-bottom:40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(90deg,#0d1333,#1a0f45);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header img{width:50px;height:50px;border-radius:12px;box-shadow:0 0 16px #a855f788;border:1px solid var(--p)}
+header h1{font-size:22px;letter-spacing:.3px;line-height:1.1;background:linear-gradient(90deg,#fff,var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{font-size:12.5px;color:var(--glow);font-style:italic}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px}
+.chs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
+.chs::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.ch{flex:0 0 auto;border:1px solid var(--line);background:var(--bg2);color:var(--tx);padding:9px 13px;border-radius:999px;font-size:13px;cursor:pointer;white-space:nowrap}
+.ch.on{background:linear-gradient(135deg,var(--p2),var(--p));border-color:var(--glow);box-shadow:0 0 14px #a855f777;font-weight:600}
+.ch.lock{color:var(--mut)}
+.badge{display:inline-block;margin-left:6px;font-size:10.5px;padding:2px 7px;border-radius:99px;background:#fbbf2422;color:var(--warn);border:1px solid #fbbf2455}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;scrollbar-width:none;position:sticky;top:79px;z-index:15;background:linear-gradient(var(--bg) 80%,transparent)}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 12px;border-radius:10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.tab.on{color:#fff;background:var(--p2);border-color:var(--glow)}
+.pane{display:none;animation:fi .25s}.pane.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-size:18px;margin:10px 0 8px;color:var(--glow)}
+h3{font-size:15px;margin-bottom:5px;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card p,.card li{color:#d5d9f7;font-size:14.5px}
+.card ul{padding-left:18px}
+b.k{color:var(--glow)}
+.trick{background:linear-gradient(135deg,#3b1d8f,#6d28d9);border:1px solid var(--glow);box-shadow:0 0 18px #a855f755;border-radius:14px;padding:14px;margin:12px 0}
+.trick h3{color:#fde68a}
+.trick p{color:#fff}
+svg{width:100%;height:auto;display:block}
+.btn{background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}
+.btn.alt{background:var(--bg2);border:1px solid var(--line);color:var(--tx)}
+.btn:disabled{opacity:.5}
+.fgrid{display:grid;gap:10px}
+.f{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:12px}
+.f .n{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.f .eq{font-size:20px;font-weight:700;color:#fff;margin:2px 0 4px;font-family:Georgia,serif}
+.f .m{font-size:13px;color:#cfd3f5}.f .u{font-size:12.5px;color:var(--ok);margin-top:3px}
+.hint{background:#fbbf2418;border:1px dashed var(--warn);border-radius:12px;padding:12px;margin:10px 0;color:#fde68a}
+.stp{display:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.stp.show{display:block;animation:fi .3s}
+.stp .t{font-size:11.5px;color:var(--glow);font-weight:700;letter-spacing:.7px;text-transform:uppercase;margin-bottom:3px}
+.eqb{font-family:Georgia,serif;font-size:17px;color:#fff;margin:4px 0}
+.res{border-color:var(--ok)}
+.hk{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.hk span{color:var(--p);font-weight:800}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:11px 12px;margin:7px 0;font-size:14.5px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:#34d39922}.opt.no{border-color:var(--bad);background:#f8717122}
+.exp{display:none;margin-top:8px;padding:10px;border-radius:10px;background:#a855f71f;border:1px solid var(--line);font-size:14px}
+.bar{height:6px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--glow));width:0;transition:width .3s}
+.big{font-size:44px;font-weight:800;color:var(--glow);text-align:center}
+#modal{position:fixed;inset:0;background:#030616cc;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal.on{display:flex}
+#modal div{background:var(--card);border:1px solid var(--glow);box-shadow:0 0 30px #a855f777;border-radius:18px;padding:22px;max-width:340px;text-align:center}
+#modal .em{font-size:44px}
+.vlab input[type=file]{color:var(--mut);font-size:13px;margin:8px 0;max-width:100%}
+audio,video{width:100%;border-radius:10px;margin-top:6px;background:#000}
+</style>
+
+<header>
+<img src="data:image/jpeg;base64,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" alt="QuickPhysicx logo">
+<div><h1>QuickPhysicx</h1><p>Physics simplified</p></div>
+</header>
+
+<div class="wrap">
+<div class="chs" id="chs"></div>
+<div class="tabs" id="tabs"></div>
+
+<!-- TAB 1 -->
+<section class="pane on" id="p0">
+<h2>📘 Hinglish Notes</h2>
+<div class="card"><h3>1️⃣ Inertia (जड़त्व)</h3>
+<p>Body ki apni <b class="k">rest ya uniform motion ki state</b> ko change hone se rokne ki property ko <b class="k">inertia</b> kehte hain. Mass jitna zyada, inertia utna zyada.</p>
+<ul><li><b>Rest ka inertia:</b> bus achanak chale to hum piche jhukte hain.</li><li><b>Motion ka inertia:</b> bus achanak ruke to hum aage girte hain.</li><li><b>Direction ka inertia:</b> turn par hum bahar ki taraf jhukte hain.</li></ul></div>
+
+<div class="card"><h3>2️⃣ Newton's 1st Law</h3>
+<p>Jab tak koi <b class="k">external unbalanced force</b> na lage, body <b>rest mein rest</b> aur <b>motion mein seedhi line mein constant speed</b> se chalti rehti hai. Isi ko <i>Law of Inertia</i> kehte hain.</p></div>
+
+<div class="card"><h3>3️⃣ Newton's 2nd Law</h3>
+<p>Force = momentum ke change ka rate: <b class="k">F = dp/dt = ma</b>. Acceleration ki direction force ki direction mein hoti hai. <b>1 N = 1 kg·m/s²</b>.</p></div>
+
+<div class="card"><h3>4️⃣ Newton's 3rd Law</h3>
+<p>Har action ka <b class="k">equal aur opposite reaction</b> hota hai: <b>F<sub>AB</sub> = −F<sub>BA</sub></b>. Ye dono forces <b>alag-alag bodies</b> par lagte hain, isliye ek-dusre ko cancel nahi karte. Eg: rocket, bandook ka recoil, chalna.</p></div>
+
+<div class="card"><h3>5️⃣ Friction (घर्षण)</h3>
+<p>Do surfaces ke beech <b>relative motion ko oppose</b> karne wali force.</p>
+<ul><li><b>Static:</b> f<sub>s</sub> ≤ μ<sub>s</sub>N (limiting: f<sub>s,max</sub> = μ<sub>s</sub>N)</li><li><b>Kinetic:</b> f<sub>k</sub> = μ<sub>k</sub>N (motion ke time)</li><li><b>Rolling:</b> sabse kam. Order: μ<sub>s</sub> &gt; μ<sub>k</sub> &gt; μ<sub>r</sub></li></ul>
+<p style="margin-top:6px">Friction (NCERT approx) apparent contact area par depend nahi karta; normal force N aur surface ki nature par karta hai.</p></div>
+
+<div class="card"><h3>🖼️ Free Body Diagram (FBD)</h3>
+<svg viewBox="0 0 320 210" role="img" aria-label="Free body diagram of a block pulled on a rough floor">
+<defs>
+<marker id="aG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#34d399"/></marker>
+<marker id="aR" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#f87171"/></marker>
+<marker id="aY" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#fbbf24"/></marker>
+<marker id="aP" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c084fc"/></marker></defs>
+<rect x="0" y="150" width="320" height="14" fill="#1b2360"/><path d="M0 164h320" stroke="#a855f7"/>
+<rect x="120" y="95" width="80" height="55" rx="5" fill="#2a2f78" stroke="#c084fc" stroke-width="2"/>
+<text x="160" y="127" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">m</text>
+<line x1="160" y1="95" x2="160" y2="32" stroke="#34d399" stroke-width="3" marker-end="url(#aG)"/><text x="170" y="42" fill="#34d399" font-size="14" font-weight="700">N (normal)</text>
+<line x1="160" y1="150" x2="160" y2="200" stroke="#f87171" stroke-width="3" marker-end="url(#aR)"/><text x="170" y="196" fill="#f87171" font-size="14" font-weight="700">mg (weight)</text>
+<line x1="200" y1="115" x2="290" y2="115" stroke="#c084fc" stroke-width="3" marker-end="url(#aP)"/><text x="248" y="106" fill="#c084fc" font-size="14" font-weight="700">F</text>
+<line x1="120" y1="135" x2="40" y2="135" stroke="#fbbf24" stroke-width="3" marker-end="url(#aY)"/><text x="30" y="125" fill="#fbbf24" font-size="14" font-weight="700">f (friction)</text>
+<text x="8" y="16" fill="#9aa3d6" font-size="11">Vertical: N = mg · Horizontal: F − f = ma</text></svg></div>
+
+<div class="trick"><h3>🧠 Smart Memory Trick</h3>
+<p><b>"I-F-R"</b> = Newton ke 3 laws: <b>I</b>nertia (1st) → <b>F</b>=ma (2nd) → <b>R</b>eaction (3rd).<br>
+Friction order yaad rakho: <b>"S K R"</b> = <i>Sabse Kam Rolling</i> → μ<sub>s</sub> &gt; μ<sub>k</sub> &gt; μ<sub>r</sub>.</p></div>
+</section>
+
+<!-- TAB 2 -->
+<section class="pane" id="p1"><h2>📐 Formula Sheet</h2><div class="fgrid" id="fs"></div></section>
+
+<!-- TAB 3 -->
+<section class="pane vlab" id="p2"><h2>🚌 3D Visual Lab</h2>
+<style>
+.scene{perspective:700px;background:linear-gradient(#0b1240,#1a0f45);border:1px solid var(--line);border-radius:14px;height:230px;position:relative;overflow:hidden}
+.road{position:absolute;left:-10%;right:-10%;bottom:0;height:90px;background:#141a3d;transform:rotateX(50deg);transform-origin:bottom}
+.lanes{position:absolute;left:0;right:0;top:42px;height:8px;background:repeating-linear-gradient(90deg,#e8eaff 0 36px,transparent 36px 78px)}
+.hills{position:absolute;left:0;right:0;bottom:80px;height:60px;background:repeating-linear-gradient(90deg,#1b1560 0 70px,#241a7a 70px 140px);clip-path:polygon(0 100%,10% 30%,22% 100%,35% 20%,50% 100%,65% 40%,80% 100%,92% 10%,100% 100%)}
+.bus{position:absolute;left:50%;bottom:44px;width:270px;height:112px;margin-left:-135px;transform:rotateY(-14deg);transform-style:preserve-3d}
+.bbody{position:absolute;inset:0;background:linear-gradient(#a855f7,#6d28d9);border-radius:16px 22px 8px 8px;box-shadow:0 0 22px #a855f788,8px 8px 0 #4c1d95}
+.win{position:absolute;top:14px;left:14px;right:14px;height:50px;background:#0a0f2e;border-radius:8px;overflow:hidden;border:2px solid #ddd6fe}
+.stripe{position:absolute;left:0;right:0;top:74px;height:8px;background:#fde68a}
+.wheel{position:absolute;bottom:-14px;width:30px;height:30px;border-radius:50%;background:radial-gradient(#9aa3d6 0 28%,#111 30%);border:3px solid #000}
+.wheel::after{content:"";position:absolute;left:50%;top:2px;width:3px;height:10px;margin-left:-1.5px;background:#fff;border-radius:2px}
+.hl{position:absolute;right:-3px;top:78px;width:9px;height:14px;border-radius:3px;background:#fde68a;box-shadow:0 0 12px #fde68a}
+.bl{position:absolute;left:-3px;top:78px;width:9px;height:14px;border-radius:3px;background:#7f1d1d}
+.bl.on{background:#ef4444;box-shadow:0 0 16px #ef4444}
+.pax{position:absolute;bottom:0;left:120px;width:34px;height:46px;transform-origin:50% 100%}
+.pax i{position:absolute;left:8px;top:0;width:18px;height:18px;border-radius:50%;background:#fcd9b6}
+.pax b{position:absolute;left:5px;top:18px;width:24px;height:28px;border-radius:7px 7px 3px 3px;background:#34d399}
+.pole{position:absolute;bottom:0;left:60px;width:5px;height:44px;background:#9aa3d6;border-radius:3px}
+#cap{margin-top:8px;font-size:13.5px;color:var(--warn);min-height:20px}
+</style>
+<div class="scene"><div class="hills" id="hills"></div><div class="road"><div class="lanes" id="lanes"></div></div>
+<div class="bus"><div class="bbody"></div><div class="stripe"></div>
+<div class="win"><div class="pole"></div><div class="pax" id="pax"><i></i><b></b></div></div>
+<div class="hl"></div><div class="bl" id="bl"></div>
+<div class="wheel" id="w1" style="left:34px"></div><div class="wheel" id="w2" style="right:44px"></div></div></div>
+<div id="cap">Press Play ▶ to start the bus.</div>
+<div style="margin:6px 0"><button class="btn" id="play">▶ Play</button><button class="btn alt" id="reset">↺ Reset</button><span id="spd" style="color:var(--mut);font-size:13px"> Speed: 0 km/h</span></div>
+<div class="card"><p><b class="k">Inertia of motion:</b> Jab bus suddenly brakes, bus ka neeche wala hissa ruk jata hai, but passenger ka upper body motion mein rehna chahta hai.<br>So the passenger jerks forward because the body resists a change in its state of motion.</p></div>
+
+<div class="card"><h3>🎵 Physics Study Song (Suno Audio)</h3>
+<p style="font-size:13px;color:var(--mut)">Player slot ready. Apna Suno MP3 yahan load karein:</p>
+<input type="file" id="aIn" accept="audio/*"><audio id="aud" controls></audio></div>
+<div class="card"><h3>🎬 3D Video Explainer</h3>
+<p style="font-size:13px;color:var(--mut)">Player slot ready. Apna MP4/WebM video yahan load karein:</p>
+<input type="file" id="vIn" accept="video/*"><video id="vid" controls playsinline></video></div>
+</section>
+
+<!-- TAB 4 -->
+<section class="pane" id="p3"><h2>🧩 Step-by-Step Derivation</h2>
+<div class="card"><h3>A) F = ma (from Newton's 2nd Law)</h3>
+<div class="hint">💡 <b>Starting Hint:</b> Pehle momentum p = mv likho, phir "force ∝ momentum ke change ka rate" use karo.</div>
+<div class="rv">
+<div class="stp"><div class="t">Step 1 · Momentum</div>Momentum ka definition: <div class="eqb">p = mv</div></div>
+<div class="stp"><div class="t">Step 2 · Second law</div>Force momentum ke change ke rate ke proportional hai:<div class="eqb">F ∝ dp/dt ⇒ F = k·dp/dt</div></div>
+<div class="stp"><div class="t">Step 3 · Choose unit</div>1 N wo force hai jo 1 kg mass mein 1 m/s² acceleration de. Isse <b>k = 1</b>:<div class="eqb">F = dp/dt = d(mv)/dt</div></div>
+<div class="stp"><div class="t">Step 4 · Constant mass</div>Non-relativistic case mein m constant hai:<div class="eqb">F = m·(dv/dt)</div></div>
+<div class="stp res"><div class="t">Step 5 · Result ✅</div>dv/dt = a (acceleration), isliye<div class="eqb">F = ma</div></div>
+<button class="btn">Show next step ➜</button><button class="btn alt">Reset</button></div></div>
+
+<div class="card"><h3>B) Conservation of Linear Momentum</h3>
+<div class="hint">💡 <b>Starting Hint:</b> Do bodies A aur B ko collide hone do, phir Newton ka 3rd law + 2nd law dono lagao.</div>
+<div class="rv">
+<div class="stp"><div class="t">Step 1 · Setup</div>Masses m₁, m₂; initial velocities u₁, u₂; final v₁, v₂; contact time Δt. Koi external force nahi (isolated system).</div>
+<div class="stp"><div class="t">Step 2 · Third law</div>A par B ka force F<sub>AB</sub>, B par A ka force F<sub>BA</sub>:<div class="eqb">F<sub>AB</sub> = −F<sub>BA</sub></div></div>
+<div class="stp"><div class="t">Step 3 · Second law</div><div class="eqb">F<sub>AB</sub> = m₁(v₁−u₁)/Δt , F<sub>BA</sub> = m₂(v₂−u₂)/Δt</div></div>
+<div class="stp"><div class="t">Step 4 · Equate</div>Step 2 mein substitute karke Δt cancel karo:<div class="eqb">m₁(v₁−u₁) = −m₂(v₂−u₂)</div></div>
+<div class="stp res"><div class="t">Step 5 · Result ✅</div>Rearrange karo:<div class="eqb">m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂</div>Total momentum pehle = baad mein (jab net external force zero ho).</div>
+<button class="btn">Show next step ➜</button><button class="btn alt">Reset</button></div></div>
+</section>
+
+<!-- TAB 5 -->
+<section class="pane" id="p4"><h2>🔢 3-Step Numerical Solver</h2>
+<div class="card"><h3>Numerical 1 · Bullet in a block (NCERT)</h3>
+<p>A bullet of mass 0.04 kg moving at 90 m/s enters a heavy wooden block and stops after 60 cm. Find the average resistive force.</p>
+<svg viewBox="0 0 320 120" role="img" aria-label="Bullet entering wooden block">
+<defs><marker id="n1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c084fc"/></marker><marker id="n1r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#f87171"/></marker></defs>
+<rect x="130" y="30" width="150" height="55" fill="#5b3a1a" stroke="#c084fc" stroke-width="2"/>
+<ellipse cx="60" cy="57" rx="18" ry="7" fill="#fbbf24"/>
+<line x1="85" y1="57" x2="125" y2="57" stroke="#c084fc" stroke-width="3" marker-end="url(#n1)"/>
+<text x="30" y="40" fill="#fbbf24" font-size="12">m = 0.04 kg</text><text x="40" y="82" fill="#c084fc" font-size="12">u = 90 m/s</text>
+<line x1="270" y1="57" x2="190" y2="57" stroke="#f87171" stroke-width="3" marker-end="url(#n1r)"/><text x="200" y="50" fill="#f87171" font-size="12">F (resistive)</text>
+<line x1="130" y1="100" x2="280" y2="100" stroke="#9aa3d6"/><text x="168" y="115" fill="#9aa3d6" font-size="12">s = 60 cm = 0.6 m</text></svg>
+<div class="rv">
+<div class="stp"><div class="t">Step 1 · Given Values</div>m = 0.04 kg, u = 90 m/s, v = 0 (stops), s = 0.6 m. Find: F = ?</div>
+<div class="stp"><div class="t">Step 2 · Apply Formula</div>Pehle acceleration: <div class="eqb">v² = u² + 2as ⇒ a = (v² − u²)/2s</div>Phir force: <div class="eqb">F = ma</div></div>
+<div class="stp res"><div class="t">Step 3 · Solve</div>a = (0 − 8100)/(2 × 0.6) = −6750 m/s²<br>F = 0.04 × 6750 = <b>270 N</b> (motion ke opposite).</div>
+<button class="btn">Show next step ➜</button><button class="btn alt">Reset</button></div></div>
+
+<div class="card"><h3>Numerical 2 · Block on a rough floor</h3>
+<p>A 5 kg block rests on a rough horizontal floor (μ<sub>s</sub> = 0.4, μ<sub>k</sub> = 0.3). A horizontal force of 25 N is applied. Will it move? Find the acceleration. (g = 10 m/s²)</p>
+<svg viewBox="0 0 320 120" role="img" aria-label="Block pushed on rough floor">
+<defs><marker id="n2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c084fc"/></marker><marker id="n2y" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#fbbf24"/></marker></defs>
+<rect x="0" y="90" width="320" height="12" fill="#1b2360"/>
+<rect x="125" y="40" width="70" height="50" rx="4" fill="#2a2f78" stroke="#c084fc" stroke-width="2"/><text x="160" y="70" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">5 kg</text>
+<line x1="195" y1="62" x2="290" y2="62" stroke="#c084fc" stroke-width="3" marker-end="url(#n2)"/><text x="235" y="54" fill="#c084fc" font-size="13">F = 25 N</text>
+<line x1="125" y1="75" x2="45" y2="75" stroke="#fbbf24" stroke-width="3" marker-end="url(#n2y)"/><text x="40" y="68" fill="#fbbf24" font-size="13">f</text>
+<text x="8" y="115" fill="#9aa3d6" font-size="11">μs = 0.4 , μk = 0.3 (rough surface)</text></svg>
+<div class="rv">
+<div class="stp"><div class="t">Step 1 · Given Values</div>m = 5 kg, F = 25 N, μ<sub>s</sub> = 0.4, μ<sub>k</sub> = 0.3, g = 10 m/s². Find: motion? a = ?</div>
+<div class="stp"><div class="t">Step 2 · Apply Formula</div>N = mg, <div class="eqb">f<sub>s,max</sub> = μ<sub>s</sub>N , f<sub>k</sub> = μ<sub>k</sub>N , a = (F − f<sub>k</sub>)/m</div></div>
+<div class="stp res"><div class="t">Step 3 · Solve</div>N = 5 × 10 = 50 N<br>f<sub>s,max</sub> = 0.4 × 50 = 20 N. Since 25 N &gt; 20 N, block <b>moves</b>.<br>f<sub>k</sub> = 0.3 × 50 = 15 N<br>a = (25 − 15)/5 = <b>2 m/s²</b></div>
+<button class="btn">Show next step ➜</button><button class="btn alt">Reset</button></div></div>
+</section>
+
+<!-- TAB 6 -->
+<section class="pane" id="p5"><h2>⚡ 1-Day Exam Booster</h2><div id="hooks"></div>
+<h2 style="margin-top:20px">📝 MCQ Quiz</h2><div class="card" id="quiz"></div></section>
+</div>
+
+<div id="modal"><div><div class="em">🔒</div><h3 style="margin:8px 0">Coming Soon!</h3><p id="mt" style="color:var(--mut);font-size:14px"></p><button class="btn" style="margin-top:14px" id="mc">Okay, got it 👍</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// chapters
+const CH=[["1. Laws of Motion",1],["2. Work, Energy & Power",0],["3. Gravitation",0],["Class 12 Physics",0]];
+$("#chs").innerHTML=CH.map(([n,a])=>a?`<button class="ch on">${n}</button>`:`<button class="ch lock" data-n="${n}">${n}<span class="badge">Coming Soon 🔒</span></button>`).join("");
+$$(".ch.lock").forEach(b=>b.onclick=()=>{$("#mt").textContent=`"${b.dataset.n}" abhi ban raha hai! Jaldi hi QuickPhysicx par aayega. Tab tak Laws of Motion master karo ⚡`;$("#modal").classList.add("on")});
+$("#mc").onclick=()=>$("#modal").classList.remove("on");
+$("#modal").onclick=e=>{if(e.target.id=="modal")e.target.classList.remove("on")};
+// tabs
+const TN=["📘 Notes","📐 Formulas","🚌 3D Lab","🧩 Derivation","🔢 Numericals","⚡ Exam & Quiz"];
+$("#tabs").innerHTML=TN.map((t,i)=>`<button class="tab${i?"":" on"}" data-i="${i}">${t}</button>`).join("");
+$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x==b));$$(".pane").forEach((p,i)=>p.classList.toggle("on",i==b.dataset.i));b.scrollIntoView({inline:"center",block:"nearest"});window.scrollTo({top:0})});
+// formulas
+const F=[["Weight","W = mg","m = mass, g = 9.8 m/s²","newton (N)"],
+["Linear Momentum","p = mv","m = mass, v = velocity","kg·m/s"],
+["Newton's 2nd Law","F = dp/dt","p = momentum, t = time","newton (N)"],
+["Force (const. mass)","F = ma","m = mass, a = acceleration","N = kg·m/s²"],
+["Impulse","J = F·Δt = Δp","F = avg force, Δt = time, Δp = change in momentum","N·s = kg·m/s"],
+["Newton's 3rd Law","F₁₂ = −F₂₁","Force on 1 by 2 = − force on 2 by 1","newton (N)"],
+["Conservation of Momentum","m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂","u = initial, v = final velocity","kg·m/s"],
+["Recoil velocity","v = −(m/M)·u","m = bullet mass, M = gun mass, u = bullet speed","m/s"],
+["Static friction","fₛ ≤ μₛN","μₛ = coefficient of static friction, N = normal force","newton (N)"],
+["Limiting friction","fₛ,max = μₛN","Maximum static friction just before sliding","newton (N)"],
+["Kinetic friction","fₖ = μₖN","μₖ = coefficient of kinetic friction","newton (N)"],
+["Angle of friction","tan θ = μₛ","θ = angle between N and resultant of N & friction","degree / rad"],
+["Angle of repose","tan α = μₛ","α = max incline angle at which block stays at rest","degree / rad"],
+["Max speed (level circular road)","v = √(μₛ r g)","r = radius of curve, g = gravity","m/s"],
+["Acceleration down rough incline","a = g(sin θ − μₖ cos θ)","θ = incline angle","m/s²"]];
+$("#fs").innerHTML=F.map(f=>`<div class="f"><div class="n">${f[0]}</div><div class="eq">${f[1]}</div><div class="m">${f[2]}</div><div class="u">SI unit: ${f[3]}</div></div>`).join("");
+// reveal steps
+$$(".rv").forEach(r=>{const s=[...r.querySelectorAll(".stp")],[nx,rs]=r.querySelectorAll(".btn");let n=0;
+const show=()=>{s.forEach((e,i)=>e.classList.toggle("show",i<n));nx.disabled=n>=s.length;nx.textContent=n>=s.length?"All steps shown ✓":"Show next step ➜"};
+nx.onclick=()=>{n++;show()};rs.onclick=()=>{n=0;show()};n=1;show()});
+// bus lab
+const pax=$("#pax"),lanes=$("#lanes"),hills=$("#hills"),cap=$("#cap"),bl=$("#bl"),w1=$("#w1"),w2=$("#w2"),spd=$("#spd");
+let ph="idle",v=0,off=0,hoff=0,rot=0,lean=0,tl=0,raf=0,last=0,stopT=0;
+function draw(){lanes.style.backgroundPositionX=off+"px";hills.style.backgroundPositionX=hoff+"px";w1.style.transform=w2.style.transform=`rotate(${rot}deg)`;pax.style.transform=`rotate(${lean}deg)`;spd.textContent=" Speed: "+Math.round(v/300*60)+" km/h"}
+function step(t){const dt=Math.min((t-last)/1000,.05);last=t;tl+=dt;
+if(ph=="run"){v=Math.min(300,v+300*dt);if(tl>2.4){ph="brake";tl=0;bl.classList.add("on");cap.textContent="🛑 Sudden brake! Bus ruki, par passenger ka body motion mein rehna chahta hai → aage jhuka."}}
+else if(ph=="brake"){v=Math.max(0,v-380*dt);lean+=(38-lean)*Math.min(1,dt*9);if(v==0){ph="stop";tl=0;cap.textContent="Inertia of motion: passenger ka upper body aage jerk hua. Seat/feet friction se wo wapas rukta hai."}}
+else if(ph=="stop"){lean+=((tl>1.3?0:38)-lean)*Math.min(1,dt*5);if(tl>2.6){ph="done";lean=0}}
+if(ph=="run")lean+=(0-lean)*Math.min(1,dt*6);
+off+=v*dt;hoff+=v*dt*.25;rot+=v*dt*2.2;draw();
+if(ph!="done"&&ph!="idle")raf=requestAnimationFrame(step);else if(ph=="done"){bl.classList.remove("on");$("#play").disabled=false}}
+function reset(){cancelAnimationFrame(raf);ph="idle";v=0;lean=0;tl=0;bl.classList.remove("on");cap.textContent="Press Play ▶ to start the bus.";$("#play").disabled=false;draw()}
+$("#play").onclick=()=>{reset();ph="run";$("#play").disabled=true;cap.textContent="🚌 Bus constant speed se chal rahi hai. Passenger bus ke saath moving hai.";last=performance.now();raf=requestAnimationFrame(step)};
+$("#reset").onclick=reset;draw();
+// media slots
+[["#aIn","#aud"],["#vIn","#vid"]].forEach(([i,m])=>$(i).onchange=e=>{const f=e.target.files[0];if(f){$(m).src=URL.createObjectURL(f);$(m).load()}});
+// hooks
+const H=["Inertia = body ka state of rest/motion change na hone dena; mass ↑ ⇒ inertia ↑.","1st Law: Unbalanced force nahi ⇒ velocity constant (a = 0).","2nd Law: F = dp/dt = ma; 1 N = 1 kg·m/s².","3rd Law: Action–reaction equal, opposite, alag bodies par, isliye cancel nahi.","Momentum p = mv (vector); unit kg·m/s.","Impulse J = FΔt = Δp; unit N·s; F-t graph ka area.","Conservation of momentum: net external force = 0 ⇒ p total constant.","Friction hamesha relative motion ka oppose karta hai (motion ka nahi, hamesha).","μs > μk > μr: Static ≥ Kinetic ≥ Rolling (SKR).","fs self-adjusting hai: 0 se μsN tak; fk = μkN constant.","Angle of repose α = angle of friction: tan α = μs.","Banked/level road: v(max) = √(μs r g) (level, no banking)."];
+$("#hooks").innerHTML=H.map((h,i)=>`<div class="hk"><span>${i+1}</span><div>${h}</div></div>`).join("");
+// quiz
+const Q=[["Passenger bus ke achanak rukne par aage girta hai. Reason?",["Inertia of rest","Inertia of motion","Friction","Gravity"],1,"Body motion ki state mein rehna chahti hai ⇒ inertia of motion."],
+["SI unit of impulse?",["N","kg·m/s²","N·s","J"],2,"Impulse = F·Δt ⇒ N·s (= kg·m/s, same as momentum)."],
+["2 kg body par 10 N force lagane se acceleration?",["20 m/s²","5 m/s²","0.2 m/s²","12 m/s²"],1,"a = F/m = 10/2 = 5 m/s²."],
+["Rocket propulsion kis par based hai?",["Newton's 1st law","Newton's 2nd law only","Newton's 3rd law / momentum conservation","Law of gravitation"],2,"Gas piche jaati hai (action), rocket aage badhta hai (reaction); total momentum conserved."],
+["10 kg block, μs = 0.5, g = 10 m/s². Limiting friction?",["5 N","20 N","100 N","50 N"],3,"fs,max = μsN = 0.5 × (10×10) = 50 N."]];
+let qi=0,sc=0,ans=false;
+function rq(){const q=$("#quiz");
+if(qi>=Q.length){const m=sc==5?"Perfect! 🔥":sc>=3?"Good job! Thoda aur revise karo 💪":"Notes aur formulas dobara padho 📚";q.innerHTML=`<div class="big">${sc}/5</div><p style="text-align:center;margin:6px 0 12px">${m}</p><div style="text-align:center"><button class="btn" id="rs">↺ Retry Quiz</button></div>`;$("#rs").onclick=()=>{qi=0;sc=0;rq()};return}
+const c=Q[qi];ans=false;
+q.innerHTML=`<div class="bar"><i style="width:${qi/5*100}%"></i></div><div style="font-size:12px;color:var(--mut)">Question ${qi+1} of 5 · Score ${sc}</div><h3 style="margin:6px 0">${c[0]}</h3>${c[1].map((o,i)=>`<button class="opt" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}<div class="exp" id="ex"></div><div style="text-align:right;margin-top:8px"><button class="btn" id="nx" style="display:none">${qi==4?"See Score":"Next ➜"}</button></div>`;
+$$(".opt").forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const i=+b.dataset.i;if(i==c[2]){sc++;b.classList.add("ok")}else{b.classList.add("no");$$(".opt")[c[2]].classList.add("ok")}
+const e=$("#ex");e.style.display="block";e.innerHTML=(i==c[2]?"✅ Correct! ":"❌ Not quite. ")+c[3];$("#nx").style.display="inline-block"});
+$("#nx").onclick=()=>{qi++;rq()}}
+rq();
+</script>
+</body>
+</html>
